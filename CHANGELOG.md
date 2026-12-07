@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+
+- Fixed `Text.expand_tabs(0)` raising `ZeroDivisionError` and negative tab sizes expanding inconsistently; zero and negative sizes now match `str.expandtabs()` and an explicit `Console(tab_size=0)` is honoured https://github.com/Textualize/rich/issues/4280
+
 ### Changed
 
 - Dropped support for Python 3.9
