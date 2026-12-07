@@ -747,6 +747,37 @@ def test_tabs_to_spaces():
     assert text.style == "bold"
 
 
+def test_tabs_to_spaces_nonpositive():
+    # Regression test for https://github.com/Textualize/rich/issues/4280:
+    # match str.expandtabs() for zero and negative tab sizes.
+    text = Text("a\tb", tab_size=0)
+    text.expand_tabs()
+    assert text.plain == "ab"
+
+    text = Text("a\tb")
+    text.expand_tabs(0)
+    assert text.plain == "ab"
+
+    text = Text("a\tb")
+    text.expand_tabs(-1)
+    assert text.plain == "ab"
+
+    text = Text("a\tb")
+    text.expand_tabs(-1)
+    assert text.plain == "a\tb".expandtabs(-1)
+
+    # A styled tab is removed but the surrounding spans are kept.
+    text = Text.from_markup("[bold]a[/bold]\tb")
+    text.expand_tabs(0)
+    assert text.plain == "ab"
+    assert text._spans == [Span(0, 1, "bold")]
+
+    # An explicit console tab size of zero is honoured, not reset to 8.
+    console = Console(file=StringIO(), tab_size=0)
+    console.print(Text("a\tb"))
+    assert console.file.getvalue() == "ab\n"
+
+
 @pytest.mark.parametrize(
     "markup,tab_size,expected_text,expected_spans",
     [
