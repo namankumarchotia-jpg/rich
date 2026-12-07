@@ -686,7 +686,7 @@ class Text(JupyterMixin):
             options.max_width,
             justify=justify,
             overflow=overflow,
-            tab_size=tab_size or 8,
+            tab_size=tab_size,
             no_wrap=pick_bool(self.no_wrap, options.no_wrap, False),
         )
         all_lines = Text("\n").join(lines)
@@ -827,13 +827,19 @@ class Text(JupyterMixin):
                 parts = line.split("\t", include_separator=True)
                 for part in parts:
                     if part.plain.endswith("\t"):
-                        part._text[-1] = part._text[-1][:-1] + " "
-                        cell_position += part.cell_len
-                        tab_remainder = cell_position % tab_size
-                        if tab_remainder:
-                            spaces = tab_size - tab_remainder
-                            part.extend_style(spaces)
-                            cell_position += spaces
+                        part._text[-1] = part._text[-1][:-1]
+                        if tab_size <= 0:
+                            # Match str.expandtabs(): a non-positive tab
+                            # size removes the tab.
+                            cell_position += part.cell_len
+                        else:
+                            part._text[-1] += " "
+                            cell_position += part.cell_len
+                            tab_remainder = cell_position % tab_size
+                            if tab_remainder:
+                                spaces = tab_size - tab_remainder
+                                part.extend_style(spaces)
+                                cell_position += spaces
                     else:
                         cell_position += part.cell_len
                     append(part)
